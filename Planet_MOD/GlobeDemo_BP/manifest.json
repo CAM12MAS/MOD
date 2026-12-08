@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Globe Curvature Demo",
+    "description": "Chunk-built curved terrain cap for a Minecraft globe visualization.",
+    "uuid": "bb57843b-ea10-4bcf-a9e7-5e4d8b23f2c1",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 19, 0]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "6ebfcdb8-6ab1-4c7f-aa12-c8ae3fcb9a71",
+      "version": [1, 0, 0]
+    }
+  ]
+}
