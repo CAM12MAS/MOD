@@ -1,52 +1,56 @@
-# Planet MOD — curved-globe prototype
+# Planet MOD — Education-compatible globe prototype
 
-This folder contains a small **Bedrock behavior-pack generator** for a globe-shaped terrain demonstration. It is aimed at the idea discussed in the project: when viewed from above, the terrain surface itself bends down toward a circular horizon, so flying higher makes the curvature easier to see.
+This project contains a **Bedrock-format add-on source generator** for a small curved-terrain exhibit. It is not a vanilla world-generation replacement. Minecraft Education's Bedrock engine lineage does not mean every Retail Bedrock creator feature is exposed in Education; an `.mcaddon` archive cannot enable engine features that the installed Education version does not implement.
 
-## What this prototype does
+## What the current prototype does
 
-- Generates a 128-block-diameter circular terrain cap with a deliberately visible spherical drop toward its rim.
-- Adds small deterministic terrain variation and latitude-inspired surface bands: snowy high-latitude edges, a sandy equatorial strip, and dirt elsewhere.
-- Splits construction into small per-chunk functions. Run one chunk at a time to reduce the chance of freezing a Chromebook.
-- Uses ordinary Bedrock blocks and command functions; it does not depend on MakeCode or a custom model.
+Run `python tools/generate_globe.py` from this folder. It generates behavior/resource pack folders, chunked `/function` terrain builders, `.mcpack` files, and a combined `.mcaddon` under `dist/`.
 
-## Important limitations
+The builder creates a 64-block-radius curved land cap with latitude-inspired surface palettes: tropical near the equator, temperate in mid-latitudes, and snow/ice near the poles. It uses ordinary blocks and deliberately exaggerated curvature so the arc is visible from high altitude. These are **block palettes**, not native biome assignments. Builders are divided into 16×16 chunks so they can be run individually.
 
-This is a **curved terrain exhibit**, not a complete spherical planet or a replacement for vanilla world generation. Bedrock add-ons do not provide a reliable Education-compatible hook to bend the naturally generated Overworld, wrap the world edge, or make gravity point toward a globe's center. Players still have normal Minecraft gravity, and the world beyond the disk does not wrap around.
+## What it cannot do in Education
 
-The climate bands are surface-block choices, not actual biome assignment. The demo does not replace the world's bedrock/void or implement underground heat. Those features need capabilities that vary by Minecraft version and are not assumed here.
+This package does not replace vanilla terrain noise, sea level, caves, or biome placement. It does not create custom native biomes or alter generation through `biomes/*.json`, `feature_rules`, or Script API. Those features must not be assumed available in Education just because the engine is Bedrock-based. The current build functions explicitly place blocks into an existing world; they are not called by the new-world terrain generator.
 
-The build functions place columns from Y=0 upward in the selected coordinates. Use a **new, disposable flat test world**, ensure the area around X/Z 0 is clear, and make a backup before testing. The functions change blocks in that footprint. They are intentionally chunked; do not generate or run one giant function on a Chromebook.
+It also does not produce a true sphere, seamless world wrapping, Earth-scale curvature, custom gravity, bedrock/void replacement, or depth-triggered heat. Read [HYBRID_WORLDGEN.md](HYBRID_WORLDGEN.md) for a feasible split between an Education exhibit and a separate full-Bedrock worldgen target.
 
-## Generate the behavior pack
+## Generate and import
 
-From this directory, run:
+Requires Python 3; no third-party packages are needed:
 
 ```bash
 python tools/generate_globe.py
 ```
 
-This creates `GlobeDemo_BP/functions/globe/` with 81 chunk-build functions and a helper info function. The pack manifest is already in `GlobeDemo_BP/manifest.json`.
-
-Import the generated `GlobeDemo_BP` folder as a Bedrock behavior pack using the import workflow available on your device. If the Education build does not expose behavior-pack import or function commands, the pack cannot be run in that build; test with the exact Education version before building on it.
-
-In a test world with the behavior pack enabled, execute chunk functions one at a time, for example:
+This produces:
 
 ```text
-/function globe/build_chunk_xm4_zm4
-/function globe/build_chunk_xm4_zm3
+dist/
+├── GlobeCurvatureDemo.mcaddon
+├── GlobeDemo_BP.mcpack
+├── GlobeDemo_RP.mcpack
+└── chunk_functions.txt
 ```
 
-The generator prints the complete command list for all chunks. Each chunk is 16×16 blocks, and only columns within the circular footprint are written. You can fly upward (Creative flight is easiest) to inspect the curved outline.
+Use a new, disposable flat test world with cheats/commands enabled; generated commands overwrite blocks around X/Z 0 from Y=0 upward. Back up important worlds. Open the `.mcaddon` in Minecraft Education using the import workflow offered by your platform. If the combined archive is not recognized, try importing the two `.mcpack` files separately, if supported. Activate both packs in world settings if they appear. Import support and available commands can vary by Education release and device policy.
 
-## File layout
+Check that `/function` is available in your installed Education version. If it is, run the generated functions **one at a time** using `dist/chunk_functions.txt`; otherwise the package cannot construct its terrain in that installation. Creative flight makes the curved horizon easier to inspect.
+
+## Source layout
 
 ```text
 Planet_MOD/
 ├── README.md
-├── tools/
-│   └── generate_globe.py
-└── GlobeDemo_BP/
-    └── manifest.json
+├── HYBRID_WORLDGEN.md
+├── GlobeDemo_BP/
+│   └── manifest.json
+├── GlobeDemo_RP/
+│   ├── manifest.json
+│   └── texts/
+│       ├── en_US.lang
+│       └── languages.json
+└── tools/
+    └── generate_globe.py
 ```
 
-After generation, the behavior pack also contains `functions/globe/info.mcfunction` and `functions/globe/build_chunk_*.mcfunction`.
+Generated function files and archives are created locally by the generator.
