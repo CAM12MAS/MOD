@@ -1,8 +1,8 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Globe Curvature Demo",
-    "description": "Chunk-built curved terrain cap for a Minecraft globe visualization.",
+    "name": "Planet MOD Alpha Behavior Pack",
+    "description": "Chunked globe-terrain exhibit for Minecraft Education.",
     "uuid": "bb57843b-ea10-4bcf-a9e7-5e4d8b23f2c1",
     "version": [1, 0, 0],
     "min_engine_version": [1, 19, 0]
